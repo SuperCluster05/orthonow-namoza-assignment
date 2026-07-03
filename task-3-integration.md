@@ -1,0 +1,11 @@
+﻿# Task 03 - Integration Design
+
+I would use a lightweight serverless endpoint between the landing page and the downstream platforms rather than relying on a native HubSpot embed. The landing page form would submit Name, Phone, Clinic Preference, page URL, UTM parameters, and a generated lead ID to a backend endpoint such as a Cloudflare Worker, Vercel Function, or AWS Lambda. The browser would also push `consultation_form_submitted` to `window.dataLayer`, and GTM would send the GA4 event. The Google Ads conversion would be imported from GA4 or fired through GTM after successful form submission.
+
+The backend endpoint would normalize the phone number to E.164 format before touching HubSpot. This is important because HubSpot deduplicates contacts by email by default, and this form does not collect email. The endpoint should first search HubSpot CRM by the normalized phone number using the CRM Search API. If a matching contact exists, update it. If not, create a new contact with Name, Phone, Clinic Preference, Source = `Google Ads - Consultation Landing Page`, Lead Status = `New Enquiry`, UTM fields, and lead ID. This avoids duplicate contacts when the same patient submits again with the same phone number.
+
+After the HubSpot write succeeds, the endpoint should enqueue a WhatsApp confirmation job for Karix WhatsApp Business API. I would use a queue such as AWS SQS, Cloudflare Queues, or a managed background job so that a temporary Karix delay does not block the form response. The worker sends the approved WhatsApp template and writes delivery status, timestamp, and Karix message ID back to HubSpot as an activity or custom property.
+
+The biggest failure point is phone-based identity. Bad formatting, shared family numbers, or two submissions with different names can create wrong merges or duplicates. The fallback is strict phone normalization, HubSpot search-before-create, duplicate review lists, and a manual ops queue when one phone number maps to conflicting names.
+
+The 2-minute WhatsApp SLA can break if Karix is slow, the queue backs up, API credentials expire, or template delivery fails. I would monitor queue age, send success rate, API error codes, and time from form submission to Karix accepted status. Alerts should fire if any lead waits over 90 seconds without a WhatsApp accepted response.
