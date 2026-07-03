@@ -25,24 +25,6 @@ window.dataLayer
 
 The latest event should be `consultation_form_submitted`.
 
-## Loom Walkthrough Outline
-
-1. GTM schema decisions - 2 minutes
-   - Explain why each interaction has its own event.
-   - Explain that multi-step booking form tracking requires custom front-end dataLayer pushes.
-   - Show how GA4 Funnel Exploration uses step-level events.
-
-2. Landing page demo - 3 minutes
-   - Open `index.html`.
-   - Submit the form.
-   - Show the thank-you state.
-   - Show `window.dataLayer` in the console and confirm the event fires only on submit.
-
-3. Integration design - 3 minutes
-   - Explain the landing page backend endpoint, HubSpot phone lookup/update, Karix WhatsApp send, and Google Ads conversion flow.
-   - Call out phone-number deduplication as the biggest data risk.
-   - Explain monitoring for the 2-minute WhatsApp SLA.
-
 ## PageSpeed Notes
 
 The landing page is intentionally lightweight:
@@ -54,3 +36,5 @@ The landing page is intentionally lightweight:
 - Minimal DOM and no render-blocking third-party assets.
 
 For submission, run PageSpeed Insights on the hosted version and add a screenshot to the repository.
+
+
